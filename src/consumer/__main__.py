@@ -152,12 +152,17 @@ def main():
                 try:
                     inserted = apply_message(conn, message)
                     # SQL commit has completed before this Kafka commit.
+                    if os.environ.get("ORDERSTREAM_FAIL_AFTER_SQL") == f"{message.topic()}:{message.offset()}":
+                        LOG.warning("Test fault after SQL commit, before Kafka commit")
+                        raise SystemExit(77)
                     client.commit(message=message, asynchronous=False)
                     LOG.info(
                         "topic=%s partition=%s offset=%s inserted=%s",
                         message.topic(), message.partition(),
                         message.offset(), inserted,
                     )
+                    if os.environ.get("ORDERSTREAM_STOP_AFTER_COMMIT") == f"{message.topic()}:{message.offset()}":
+                        return
                 except Exception:
                     LOG.exception(
                         "Failed at topic=%s partition=%s offset=%s",
