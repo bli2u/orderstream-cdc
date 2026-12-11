@@ -1,4 +1,4 @@
-﻿# OrderStream ERD
+# OrderStream ERD
 
 ## Source database: store
 
@@ -29,6 +29,7 @@ erDiagram
         timestamptz updated_at
     }
 
+```
 ## Analytics database: analytics
 
 ```mermaid
@@ -67,6 +68,7 @@ erDiagram
         boolean is_deleted
     }
 
+```
 In the source database, order_id uses foreign keys. In staging, order_id is a logical join without foreign keys because Kafka topics can arrive in different orders.
 raw.cdc_events is unique by topic, partition_id, and kafka_offset.
 Reporting views: mart.order_status, mart.daily_payments, and mart.fulfillment_backlog.
