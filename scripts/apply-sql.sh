@@ -5,9 +5,7 @@ if [[ ! -f .env ]]; then
   echo "Missing .env; copy .env.example to .env first" >&2
   exit 1
 fi
-set -a
-source .env
-set +a
+CDC_PASSWORD=$(sed -n 's/^CDC_PASSWORD=//p' .env | tail -n 1)
 : "${CDC_PASSWORD:?CDC_PASSWORD is required in .env}"
 
 docker compose exec -T source-db sh -c \
