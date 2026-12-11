@@ -113,6 +113,29 @@ def fixture(conn, case_id):
     ship(conn, a)
 
 
+def batch(conn, orders, seed, run_id):
+    import random
+
+    if orders < 1:
+        raise ValueError("--orders must be positive")
+    if not run_id or not run_id.replace("-", "").isalnum():
+        raise ValueError("run-id must contain letters, digits or hyphens")
+
+    rng = random.Random(seed)
+    for number in range(1, orders + 1):
+        order_id = f"{run_id}-{number:06d}"
+        amount_minor = rng.randint(100, 10000) * 100
+        create_order(conn, order_id, amount_minor)
+
+        # Deterministic mix of unpaid, paid, and shipped orders.
+        outcome = number % 3
+        if outcome == 0:
+            pay(conn, order_id, f"{order_id}-P1", "failed")
+        else:
+            pay(conn, order_id, f"{order_id}-P1", "succeeded")
+            if outcome == 2:
+                ship(conn, order_id)
+
 def main():
     parser = argparse.ArgumentParser(description="OrderStream store simulator")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -134,10 +157,17 @@ def main():
     ship_cmd = commands.add_parser("ship")
     ship_cmd.add_argument("--order-id", required=True)
 
+    batch_cmd = commands.add_parser("batch")
+    batch_cmd.add_argument("--orders", required=True, type=int)
+    batch_cmd.add_argument("--seed", required=True, type=int)
+    batch_cmd.add_argument("--run-id", required=True)
+
     args = parser.parse_args()
     with connect() as conn:
         if args.command == "fixture":
             fixture(conn, args.case_id)
+        elif args.command == "batch":
+            batch(conn, args.orders, args.seed, args.run_id)
         elif args.command == "create-order":
             create_order(conn, args.order_id, args.amount_minor)
         elif args.command == "pay":
