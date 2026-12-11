@@ -32,3 +32,6 @@ Debezium source.ts_ms on the same Codespace host, excluding snapshot,
 tombstones, and the consumer outage. The simulator writes this batch
 in one transaction; its changes become visible to CDC after commit.
 These results describe this local workload, not production capacity.
+
+## Crash after SQL commit
+A test consumer group stopped with exit code 77 after SQL commit and before Kafka offset commit. Restarting the same group read store.public.orders partition 0 offset 0 again with inserted=False. Raw events remained 2597 and paid_minor remained 385336900. Full reconciliation passed with zero differences.
