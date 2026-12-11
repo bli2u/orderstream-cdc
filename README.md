@@ -1,5 +1,7 @@
 # OrderStream CDC
 
+![OrderStream dashboard showing payments, fulfillment, and the F01-A order filter](docs/evidence/dashboard-overview.webp)
+
 An end-to-end data engineering project that captures changes to orders, payments, and shipments from PostgreSQL and delivers them to an analytics warehouse.
 
 ## Architecture
@@ -34,6 +36,18 @@ The smoke test loads fixture F01 twice, checks reconciliation, and verifies the 
 Metabase runs on port `3000`. Open the forwarded port in Codespaces. The [dashboard guide](docs/dashboard/README.md) and [saved SQL](docs/dashboard/cards.sql) explain how to recreate its cards in a fresh environment.
 
 The dashboard includes total and daily received amounts, paid orders awaiting shipment, payment-to-shipment time, and an order tracker. See the [before](docs/evidence/live02-before.webp) and [after](docs/evidence/live02-after.webp) screenshots of a shipment.
+
+### Live order update
+
+A successful payment for `LIVE02` increased received payments by EGP 300 and added the order to the fulfillment backlog. Shipping it removed the order from the backlog while the received amount stayed the same.
+
+**After payment, before shipment**
+
+![Dashboard after LIVE02 payment](docs/evidence/live02-before.webp)
+
+**After shipment**
+
+![Dashboard after LIVE02 shipment](docs/evidence/live02-after.webp)
 
 ## Reliability and results
 
