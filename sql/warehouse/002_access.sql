@@ -1,4 +1,4 @@
-﻿SELECT 'CREATE DATABASE metabase_app'
+SELECT 'CREATE DATABASE metabase_app'
 WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'metabase_app')
 \gexec
 
@@ -11,3 +11,9 @@ GRANT USAGE ON SCHEMA mart TO warehouse_reader;
 GRANT SELECT ON ALL TABLES IN SCHEMA mart TO warehouse_reader;
 ALTER DEFAULT PRIVILEGES IN SCHEMA mart
     GRANT SELECT ON TABLES TO warehouse_reader;
+
+SELECT format(
+    'ALTER ROLE warehouse_reader WITH LOGIN PASSWORD %L',
+    :'reader_password'
+)
+\gexec

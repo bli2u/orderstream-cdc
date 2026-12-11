@@ -1,4 +1,4 @@
-﻿services:
+services:
   source-db:
     image: ${POSTGRES_IMAGE}
     environment:
@@ -117,6 +117,22 @@
         condition: service_healthy
       warehouse-db:
         condition: service_healthy
+  metabase:
+    image: ${METABASE_IMAGE}
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: warehouse-db
+      MB_DB_PORT: "5432"
+      MB_DB_DBNAME: metabase_app
+      MB_DB_USER: ${WAREHOUSE_USER}
+      MB_DB_PASS: ${WAREHOUSE_PASSWORD}
+      JAVA_OPTS: "-Xms256m -Xmx1024m"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      warehouse-db:
+        condition: service_healthy
+    restart: unless-stopped
 volumes:
   source_data:
   warehouse_data:

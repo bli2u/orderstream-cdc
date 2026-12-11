@@ -7,6 +7,8 @@ if [[ ! -f .env ]]; then
 fi
 CDC_PASSWORD=$(sed -n 's/^CDC_PASSWORD=//p' .env | tail -n 1)
 : "${CDC_PASSWORD:?CDC_PASSWORD is required in .env}"
+READER_PASSWORD=$(sed -n 's/^READER_PASSWORD=//p' .env | tail -n 1)
+: "${READER_PASSWORD:?READER_PASSWORD is required in .env}"
 
 docker compose exec -T source-db sh -c \
   'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
@@ -23,6 +25,6 @@ docker compose exec -T warehouse-db sh -c \
 docker compose exec -T warehouse-db sh -c \
   'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < sql/warehouse/003_marts.sql
-docker compose exec -T warehouse-db sh -c \
-  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+docker compose exec -T -e READER_PASSWORD="$READER_PASSWORD" warehouse-db sh -c \
+  'psql -v ON_ERROR_STOP=1 -v reader_password="$READER_PASSWORD" -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < sql/warehouse/002_access.sql
