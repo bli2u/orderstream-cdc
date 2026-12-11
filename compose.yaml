@@ -82,7 +82,43 @@
         condition: service_healthy
     restart: unless-stopped
 
+  consumer:
+    profiles: ["pipeline"]
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+    env_file: .env
+    environment:
+      SOURCE_HOST: source-db
+      WAREHOUSE_HOST: warehouse-db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_GROUP_ID: orderstream-warehouse-v1
+    command: ["python", "-m", "src.consumer"]
+    depends_on:
+      kafka:
+        condition: service_healthy
+      warehouse-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  toolbox:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+    env_file: .env
+    environment:
+      SOURCE_HOST: source-db
+      WAREHOUSE_HOST: warehouse-db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_GROUP_ID: orderstream-warehouse-v1
+    depends_on:
+      source-db:
+        condition: service_healthy
+      warehouse-db:
+        condition: service_healthy
 volumes:
   source_data:
   warehouse_data:
   kafka_data:
+
