@@ -22,4 +22,7 @@ docker compose exec -T warehouse-db sh -c \
 
 docker compose exec -T warehouse-db sh -c \
   'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < sql/warehouse/003_marts.sql
+docker compose exec -T warehouse-db sh -c \
+  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < sql/warehouse/002_access.sql
