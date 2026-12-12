@@ -24,11 +24,21 @@ python3 - <<'PY'
 import json
 import time
 import urllib.request
+import urllib.error
 
 url = "http://127.0.0.1:8083/connectors/store-cdc/status"
 for attempt in range(60):
-    with urllib.request.urlopen(url, timeout=5) as response:
-        status = json.load(response)
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            status = json.load(response)
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (404, 502, 503, 504):
+            raise
+        time.sleep(2)
+        continue
+    except (urllib.error.URLError, TimeoutError, ConnectionError):
+        time.sleep(2)
+        continue
     tasks = status.get("tasks", [])
     if status["connector"]["state"] == "FAILED" or any(
         task["state"] == "FAILED" for task in tasks
